@@ -3152,9 +3152,9 @@
     <div class="modal" id="wModal" role="dialog" aria-modal="true">
       <div class="mcard">
         <div class="bh">&#10084;</div>
-        <h3>Your wish is on its way</h3>
-        <p>Consider it granted, my love. I will make this wish come true very soon, and I promise it will be worth the
-          wait. Happy birthday, my everything.</p>
+        <h3>One last step</h3>
+        <p>Press Send in WhatsApp so your wish reaches me. Consider it granted, my love. Happy birthday, my everything.
+        </p>
         <button class="btn" id="wClose" type="button">Open my letter</button>
       </div>
     </div>
@@ -3580,6 +3580,29 @@
     }
   </style>
   <style id="v5-fixes">
+    /* smaller reason cards */
+    #main .agrid .adore {
+      width: 100%;
+      max-width: 260px;
+      min-height: 0;
+      justify-self: center;
+      margin-left: auto;
+      margin-right: auto
+    }
+
+    #main .adore .body {
+      padding: 16px 14px !important
+    }
+
+    #main .adore .body h3 {
+      font-size: 1.2rem !important
+    }
+
+    #main .adore .body p {
+      font-size: 1rem !important;
+      line-height: 1.4 !important
+    }
+
     /* gift boxes */
     .boxes {
       display: grid;
@@ -3973,10 +3996,9 @@
           dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = w * dpr; cv.height = h * dpr; c = cv.getContext('2d'); c.scale(dpr, dpr);
           var k = Math.max(w / pic.naturalWidth, h / pic.naturalHeight), iw = pic.naturalWidth * k, ih = pic.naturalHeight * k;
           c.drawImage(pic, (w - iw) / 2, (h - ih) / 2, iw, ih);
-          var g = c.createLinearGradient(0, h - 90, 0, h); g.addColorStop(0, 'rgba(40,6,12,0)'); g.addColorStop(1, 'rgba(40,6,12,.8)');
-          c.fillStyle = g; c.fillRect(0, h - 90, w, 90);
-          c.fillStyle = '#fbf5ea'; c.textAlign = 'center'; c.font = 'italic 700 22px "Cormorant Garamond",Georgia,serif';
-          c.fillText('\u2665 Scratch to reveal \u2665', w / 2, h - 22);
+          c.fillStyle = 'rgba(40,6,12,.7)'; c.fillRect(0, h / 2 - 24, w, 48);
+          c.fillStyle = '#fbf5ea'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = 'italic 700 20px "Cormorant Garamond",Georgia,serif';
+          c.fillText('\u2665 Scratch to reveal \u2665', w / 2, h / 2);
         }
         card._init = init;
         function pos(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * (cv.width / dpr) / r.width, (e.clientY - r.top) * (cv.height / dpr) / r.height] }
@@ -4080,13 +4102,14 @@
       $('wSend').addEventListener('click', function () {
         var t = $('wText'), v = t.value.trim(), btn = this;
         if (!v) { t.classList.remove('bad'); void t.offsetWidth; t.classList.add('bad'); $('wErr').textContent = 'Tell me your wish first.'; return }
-        $('wErr').textContent = ''; btn.disabled = true; btn.textContent = 'Sending\u2026';
-        notify('Nilu\u2019s birthday wish \u2764\ufe0f\n\n' + v).then(function () {
-          btn.textContent = 'Wish sent \u2713'; $('wModal').classList.add('on'); burst(160); floatHearts(20);
-        }, function () {
-          btn.disabled = false; btn.textContent = 'Send my wish';
-          $('wErr').textContent = 'Could not send. Check your internet and tap again.';
-        });
+        $('wErr').textContent = '';
+        var msg = 'Nilu\u2019s birthday wish \u2764\ufe0f\n\n' + v;
+        var url = 'https://wa.me/' + NOTIFY.whatsappNumber + '?text=' + encodeURIComponent(msg);
+        notify(msg).catch(function () { }); /* silent backup copy on ntfy */
+        var w = window.open(url, '_blank');
+        if (w) w.opener = null; else window.location.href = url;
+        btn.textContent = 'Send again';
+        $('wModal').classList.add('on'); burst(160); floatHearts(20);
       });
       $('wClose').addEventListener('click', function () { $('wModal').classList.remove('on'); goPage('letter') });
 
